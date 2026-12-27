@@ -9,19 +9,24 @@
 ```
 python tg.py chats [--find имя] [--unread] [--limit 40]     список чатов и чьё последнее слово
 python tg.py read <номер или часть названия> [--since 2026-01-02T03:04] [--limit 50] [--topic имя]
-python tg.py new [--mark]                                   новое в чатах из settings.json после отметки
+python tg.py new [--mark]                                   новое в чатах из settings.json после отметки; --mark её сдвигает
 python tg.py waiting [--days 14]                            личные чаты, где последнее слово не за тобой
 python tg.py search <текст> [--chat имя] [--limit 30]
 ```
 
 `--json` у любой из них печатает ответ для программы. Время местное.
 
+- `read` без `--since` показывает последние 50 сообщений, `--limit` меняет это число. Если показано не всё, команда так и пишет.
+- `new` показывает до 500 новых сообщений чата за раз. Осталось больше — повтори с `--mark`, пропусков не будет.
+- `search` идёт от новых сообщений к старым.
+- Команды ждут друг друга: два соединения с одним входом сразу Telegram [может счесть нарушением и отменить вход](https://core.telegram.org/api/errors). По той же причине не копируй файл с входом на второй компьютер.
+
 ## Установка
 
 1. `pip install -r requirements.txt`
 2. Получить `api_id` и `api_hash` на https://my.telegram.org, раздел «API development tools».
-3. `python tg.py login`: ключи, телефон и код вводит сам хозяин. `python tg.py logout` закрывает вход.
-4. Для команды `new`: скопировать `settings.example.json` в `settings.json` и вписать чаты.
+3. `python tg.py login`: ключи, телефон и код вводит сам хозяин. В Windows запускать из PowerShell, окно Git Bash не подходит. `python tg.py logout` закрывает вход.
+4. Для команды `new`: скопировать `settings.example.json` в `settings.json` и вписать чаты, лучше номерами из `chats`: названия меняются.
 
 Вход хранится в `~/.tg-secrets/reader.json`. **Этот файл открывает весь аккаунт:** никому не давать, в git не класть.
 
