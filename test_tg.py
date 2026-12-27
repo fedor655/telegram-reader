@@ -130,8 +130,8 @@ def choice() -> None:
 
 
 def hidden() -> None:
-    """Служебные чаты с кодами входа не попадают ни в список, ни в поиск, и не занимают место в пределе поиска."""
-    codes = (777000, 489000, 333000, 42777)
+    """Служебный чат с кодами входа в Telegram не попадает ни в список, ни в поиск, и не занимает место в пределе поиска."""
+    codes = (777000, 333000, 42777)
     found = [message(1, "код второй"), message(2, "код от Ани", out=True, sender=BORIS)] + [message(9, "код 12345", chat=i) for i in codes * 3]
     with world(Fake([chat(i, "Telegram", [message(1, "12345")]) for i in codes] + [chat(5, "Аня", [message(1, "привет")])], found)):
         text = call("chats") + call("chats", "--unread") + call("waiting") + call("search", "код", "--limit", "1")

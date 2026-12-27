@@ -39,9 +39,9 @@ else:
 HERE = Path(__file__).resolve().parent
 SECRETS = Path(os.environ.get("TG_READER_SECRETS") or Path.home() / ".tg-secrets" / "reader.json")
 MARKS, SETTINGS = SECRETS.with_name("reader_marks.json"), HERE / "settings.json"
-# Служебные чаты, куда приходят коды входа: ИИ их видеть не должен.  777000 — сам Telegram, 489000 — «Verification Codes»
-# (коды других сервисов), 333000 и 42777 — старые номера уведомлений.
-HIDDEN = {777000, 489000, 333000, 42777}
+# Служебный чат, куда приходят коды входа в сам Telegram: ИИ его видеть не должен.  777000 — нынешний номер, 333000 и 42777 — старые.
+# Чат «Verification Codes» (489000) с кодами других сервисов виден; чтобы скрыть и его, добавь номер сюда.
+HIDDEN = {777000, 333000, 42777}
 DEAD_LOGIN = (AuthKeyDuplicatedError, AuthKeyNotFound)     # Telegram больше не принимает этот вход
 MANY = 3000                                                # столько сообщений подряд Telegram отдаёт без пауз, больше за раз не читаем
 PART = 500                                                 # столько новых сообщений одного чата показывает new за раз
