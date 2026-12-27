@@ -346,17 +346,21 @@ async def run(a) -> object:
 
 # ---- вывод ----
 
+def quoted(x: str) -> str:
+    """Чужое имя или текст в кавычках.  Свои «ёлочки» внутри заменяются, чтобы их нельзя было закрыть раньше времени."""
+    return "«" + flat(x).replace("«", '"').replace("»", '"') + "»"
+
+
 def as_line(d: dict, twin: bool = False, answer_to: dict | None = None) -> str:
-    """Одна запись.  Чужой текст не может выдать себя за другую: его строки идут с отступом, чужие имена стоят в кавычках."""
+    """Одна запись.  Всё, что после двоеточия за именем, написал отправитель; его строки идут с отступом, поэтому за другую запись он себя не выдаст."""
     def who(x: dict) -> str:
-        return "Я" if x["mine"] else f"«{flat(x['from'])}»"
+        return "Я" if x["mine"] else quoted(x["from"])
     date = f"{d['time'][8:10]}.{d['time'][5:7]}" + ("" if d["time"][:4] == str(datetime.now().year) else "." + d["time"][:4])
     where = " · ".join(flat(x) for x in (f"{date} {d['time'][11:]}", d.get("chat"), d.get("topic")) if x)
-    body = [f"(переслано от «{flat(d['forwarded_from'])}»)" if "forwarded_from" in d else "",
-            f"(в ответ {who(answer_to)}: {flat(answer_to['text'])[:60] or flat(answer_to['attachment'])})" if answer_to else "(в ответ на более раннее)" if "reply_to" in d else "",
-            f"[{flat(d['attachment'])}]" if d["attachment"] else "", d["text"], *(f"(ссылка «{flat(x['text'])}»: {flat(x['url'])})" for x in d.get("links", ()))]
-    number = f" ({d['from_id']})" if twin else ""
-    return f"[{where}] {who(d)}{number}: " + "\n    ".join((" ".join(x for x in body if x) or "[пусто]").splitlines())
+    marks = [f"({d['from_id']})" if twin else "", f"(переслано от {quoted(d['forwarded_from'])})" if "forwarded_from" in d else "",
+             f"(в ответ {who(answer_to)}, {quoted(answer_to['text'][:60] or answer_to['attachment'])})" if answer_to else "(в ответ на более раннее)" if "reply_to" in d else "",
+             f"[{flat(d['attachment'])}]" if d["attachment"] else "", *(f"(ссылка {quoted(x['text'])} ведёт на {flat(x['url'])})" for x in d.get("links", ()))]
+    return f"[{where}] {' '.join([who(d), *filter(None, marks)])}: " + "\n    ".join((d["text"] or "—").splitlines())
 
 
 def lines(ms: list[dict]) -> str:

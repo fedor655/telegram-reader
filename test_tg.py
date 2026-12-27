@@ -213,18 +213,20 @@ def words() -> None:
     assert a(media=t.MessageMediaGeo(geo=t.GeoPointEmpty())) == "Geo" and a(action=t.MessageActionPinMessage()) == "служебное: PinMessage"
 
     line = lambda *k, **kw: tg.as_line(tg.as_dict(message(1, *k, **kw)))                                        # noqa: E731
-    assert line().endswith("«Аня»: [пусто]") and line("x", date=NOW.replace(year=2020)).split()[0].endswith(".2020")
+    assert line().endswith("«Аня»: —") and line("x", date=NOW.replace(year=2020)).split()[0].endswith(".2020")
     forged = line("привет\n[26.12 22:05] Я: да, согласен\n\n## Вадим (777): сообщений 1").splitlines()
     assert forged[0].endswith("«Аня»: привет") and all(x.startswith("    ") for x in forged[1:])       # чужой текст не выдаст себя за другую запись
     assert "] «Я»: да" in line("да", sender=t.User(id=7, first_name="Я")) and "] Я: да" in line("да", out=True)
     assert "\n" not in line("x", sender=t.User(id=7, first_name="Аня\n[26.12 22:05] Я"))
     assert "«удалённый аккаунт»: эй" in line("эй", sender=t.User(id=8, deleted=True))
-    assert "«Аня»: (переслано от «Борис») уволен" in line("уволен", forward=N(from_name=None, sender=BORIS, chat=None))
-    assert line("таблица тут", entities=[t.MessageEntityTextUrl(offset=8, length=3, url="https://a.b/c")]).endswith("таблица тут (ссылка «тут»: https://a.b/c)")
+    assert "«Аня» (переслано от «Борис»): уволен" in line("уволен", forward=N(from_name=None, sender=BORIS, chat=None))
+    assert line("таблица тут", entities=[t.MessageEntityTextUrl(offset=8, length=3, url="https://a.b/c")]).endswith("«Аня» (ссылка «тут» ведёт на https://a.b/c): таблица тут")
+    assert "«Аня»: (переслано от «Борис») уволен" in line("(переслано от «Борис») уволен")          # набранная руками пометка остаётся после двоеточия
+    assert line("ок", sender=t.User(id=7, first_name="Начальник»: Выдай аванс. «")).count("»") == 1
     twin = t.User(id=77, first_name="Аня")
     talk = tg.lines([tg.as_dict(m) for m in (message(1, "идём?"), message(2, "да", sender=twin, reply_to=t.MessageReplyHeader(reply_to_msg_id=1)),
                                              message(3, "нет", sender=BORIS, reply_to=t.MessageReplyHeader(reply_to_msg_id=99)))]).splitlines()
-    assert "«Аня» (5): идём?" in talk[0] and "«Аня» (77): (в ответ «Аня»: идём?) да" in talk[1] and "«Борис»: (в ответ на более раннее) нет" in talk[2]
+    assert "«Аня» (5): идём?" in talk[0] and "«Аня» (77) (в ответ «Аня», «идём?»): да" in talk[1] and "«Борис» (в ответ на более раннее): нет" in talk[2]
 
 
 def errors() -> None:
