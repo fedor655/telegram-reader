@@ -170,6 +170,10 @@ def kind_of(d) -> str:
     return ("бот" if getattr(d.entity, "bot", False) else "личный") if d.is_user else "группа" if d.is_group else "канал"
 
 
+def name_of(e) -> str:
+    return utils.get_display_name(e) or ("удалённый аккаунт" if getattr(e, "deleted", False) else "?")
+
+
 def attachment(m) -> str:
     """Что есть в сообщении кроме текста.  Карточка ссылки вложением не считается."""
     if isinstance(m.action, t.MessageActionPhoneCall):
@@ -194,10 +198,10 @@ def topic_of(m) -> int:
 
 
 def as_dict(m, topics: dict | None = None) -> dict:
-    d = {"id": m.id, "time": local(m.date), "from": utils.get_display_name(m.sender) or "?", "from_id": m.sender_id, "mine": bool(m.out),
+    d = {"id": m.id, "time": local(m.date), "from": name_of(m.sender), "from_id": m.sender_id, "mine": bool(m.out),
          "text": m.raw_text or "", "attachment": attachment(m)}
     if m.forward:
-        d["forwarded_from"] = m.forward.from_name or utils.get_display_name(m.forward.sender or m.forward.chat) or "?"
+        d["forwarded_from"] = m.forward.from_name or name_of(m.forward.sender or m.forward.chat)
     h = m.reply_to
     if getattr(h, "reply_to_msg_id", None) and not (getattr(h, "forum_topic", False) and not h.reply_to_top_id):      # иначе это не ответ, а место в теме
         d["reply_to"] = h.reply_to_msg_id
@@ -307,7 +311,7 @@ async def run(a) -> object:
                 if len(found) == a.limit:
                     more = True
                     break
-                found.append({**as_dict(m), "chat": utils.get_display_name(m.chat) or "?", "chat_id": m.chat_id})
+                found.append({**as_dict(m), "chat": name_of(m.chat), "chat_id": m.chat_id})
             return {"messages": found, "more": more}
         every = await dialogs(c)
         if a.command == "read":
@@ -328,7 +332,7 @@ async def run(a) -> object:
         else:
             found = [d for d in every if (not a.unread or d.unread_count) and (not a.find or a.find.casefold() in (d.name or "").casefold())]
         return {"total": len(found), "chats": [
-            {"id": d.id, "kind": kind_of(d), "name": d.name, "unread": d.unread_count, "last": as_dict(d.message) if d.message else None,
+            {"id": d.id, "kind": kind_of(d), "name": d.name or name_of(d.entity), "unread": d.unread_count, "last": as_dict(d.message) if d.message else None,
              "draft": bool(d.draft and not d.draft.is_empty)} for d in (found if a.command == "waiting" else found[:a.limit])]}
     except DEAD_LOGIN:
         raise Problem("Вход больше не действует. Хозяин должен запустить: python tg.py login") from None

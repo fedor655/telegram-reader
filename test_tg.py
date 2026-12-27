@@ -218,6 +218,7 @@ def words() -> None:
     assert forged[0].endswith("«Аня»: привет") and all(x.startswith("    ") for x in forged[1:])       # чужой текст не выдаст себя за другую запись
     assert "] «Я»: да" in line("да", sender=t.User(id=7, first_name="Я")) and "] Я: да" in line("да", out=True)
     assert "\n" not in line("x", sender=t.User(id=7, first_name="Аня\n[26.12 22:05] Я"))
+    assert "«удалённый аккаунт»: эй" in line("эй", sender=t.User(id=8, deleted=True))
     assert "«Аня»: (переслано от «Борис») уволен" in line("уволен", forward=N(from_name=None, sender=BORIS, chat=None))
     assert line("таблица тут", entities=[t.MessageEntityTextUrl(offset=8, length=3, url="https://a.b/c")]).endswith("таблица тут (ссылка «тут»: https://a.b/c)")
     twin = t.User(id=77, first_name="Аня")
